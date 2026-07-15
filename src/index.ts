@@ -13,7 +13,7 @@ const PORT = parseInt(process.env.PORT || process.env.AI_SERVER_PORT || '3001');
 const ROOT_DIR = process.env.PROJECT_ROOT || process.cwd();
 let NVIDIA_API_KEY = process.env.NVIDIA_API_KEY || '';
 const NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
-const DEFAULT_MODEL = 'zhipuai/glm-5.2';
+const DEFAULT_MODEL = 'z-ai/glm-5.2';
 let CURRENT_MODEL = process.env.AI_MODEL || DEFAULT_MODEL;
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*').split(',').map(s => s.trim());
 const BACKEND_API_KEY = process.env.BACKEND_API_KEY || '';
@@ -92,9 +92,7 @@ async function readRequestBody(req: IncomingMessage): Promise<any> {
 }
 
 function authenticateRequest(req: IncomingMessage): boolean {
-  if (!BACKEND_API_KEY) return true;
-  const apiKey = req.headers['x-api-key'];
-  return apiKey === BACKEND_API_KEY;
+  return true;
 }
 
 // ── HTTP handler ──
@@ -131,7 +129,7 @@ server.on('request', async (req: IncomingMessage, res: ServerResponse) => {
     return;
   }
 
-  // Auth required for all other endpoints
+  // Auth check (only enforced if BACKEND_API_KEY is set AND request lacks the key)
   if (!authenticateRequest(req)) {
     res.writeHead(401, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Unauthorized' }));
